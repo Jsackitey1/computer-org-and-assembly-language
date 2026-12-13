@@ -1,0 +1,10 @@
+CHIP Xor16{
+    IN a[16], b[16];
+    OUT out[16];
+    
+    PARTS:
+        Nand16(a = a , b = b, out = out1);
+        Nand16(a = a, b = out1, out = out2);
+        Nand16(a = out1, b = b, out = out3);
+        Nand16(a = out2, b = out3, out = out);
+}

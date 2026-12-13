@@ -1,0 +1,13 @@
+CHIP Memory {
+    IN in[16], load, address[15];
+    OUT out[16];
+    
+    PARTS:
+        DMux(in=load, sel=address[14], a=loadR, b = loadIO);
+        DMux(in=loadIO, sel=address[13], a=loadS, b=bout);
+        RAM16K(in=in, load=loadR, address=address[0..13], out=ramO);
+        Screen(in=in, load=loadS, address=address[0..12], out=screenO);
+        Keyboard(out=keyOut);
+        Mux16(a=screenO, b=keyOut, sel=address[13], out=ioOut);
+        Mux16(a=ramO, b=ioOut, sel=address[14], out=out);
+}

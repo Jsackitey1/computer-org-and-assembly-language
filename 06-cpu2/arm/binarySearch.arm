@@ -1,0 +1,122 @@
+' program binarySearch.arm
+    
+    numbers DCD 10, 15, 17, 20, 30, 50, 60, 70, 80, 90
+    LDR R0, =numbers                                    ' load the base address of numbers
+    MOV R2, #100                                         ' value, tried 10, 17, 20, 30, 60, 70, 15, 90
+    MOV R3, #0                                           ' i, i = 0
+    MOV R4, #9                                           ' j, j = 9
+    
+    SUB SP, SP, #16                                       ' allocate 4 cells
+    
+    ' send the params on the stack
+    STR R3, [SP, #16]                                    ' i      
+    STR R4, [SP, #12]                                    ' j
+    STR R0, [SP, #8]                                      ' numbers
+    STR R2, [SP, #4]                                       ' value
+    
+    BL BINARY_SEARCH
+    LDR R4, [SP, #8]                                   ' results 0 or 1 if value is found or not
+    LDR R8,[SP, #4]                                    'results for the index or -1 if value not in array
+    ADD SP, SP, #24                                  ' free up 6 cells
+    
+    END
+    
+BINARY_SEARCH
+    SUB SP, SP, #8                                   ' claim 2 cell for results  
+    STMDA SP!, {LR, FP, R0, R1, R2, R3, R4, R5, R6}  ' registers i plan to use
+   
+    ADD FP, SP, #60                                  ' skip 15 cells to go to the beginning of the frame
+    
+    ' copy the params
+    LDR R4, [FP, #-4]                                    ' copy j
+    LDR R3, [FP, #0]                                     ' copy i
+    LDR R2, [FP, #-12]                                   ' value 
+    LDR R0, [FP, #-8]                                    ' base address
+    
+    CMP R3, R4                                           ' j < i ?
+    BGT NOT_FOUND
+    BAL EQUALS
+ 
+NOT_FOUND
+    MOV R5, #0                ' found = 0
+    MOV R6, #-1                ' index = -1
+    STR R5, [FP, #-16]        ' store results 1
+    STR R6, [FP, #-20]        ' store results 2
+    
+    BAL RESTORE
+    
+EQUALS
+    ADD R5, R4, R3                          ' R5 = i + j
+    ASR R5, R5, #1                          ' R5 = (i+j) / 2
+    
+    LDR R6, [R0, R5, LSL #2]              ' R6 = numbers[m]
+    
+    CMP R6, R2                            ' R6 == value ?
+    BNE RECURSION
+    
+    MOV R6, #1                
+    STR R6, [FP, #-16]                    ' put 1 on the results stack
+    STR R5, [FP, #-20]                    ' put mid on the stack(result)
+    
+    BAL RESTORE
+    
+RECURSION
+    CMP R6, R2
+    BLT LESS_THAN
+    
+    LDR R3, [FP, #0]                       ' load i
+    SUB R4, R5, #1                        ' j = m - 1
+    LDR R0, [FP, #-8]                    ' load base address
+    LDR R2, [FP, #-12]                    ' load value
+    
+    SUB SP, SP, #16                          ' reserve space for 4 params
+    STR R3, [SP, #16]                        'i
+    STR R4, [SP, #12]                        ' send m - 1
+    STR R0, [SP, #8]                        ' send  numbers
+    STR R2, [SP, #4]                        ' send value
+    
+    BL BINARY_SEARCH
+    
+    LDR R5, [SP,#8]                         ' get results
+    LDR R6, [SP, #4]                            ' get results
+    
+    ADD SP, SP, #24                             ' free the registers
+    
+    STR R5, [FP, #-16]                           ' put the results back
+    STR R6, [FP, #-20]                           ' put the results back
+    
+    BAL RESTORE
+    
+LESS_THAN 
+    ' set i = m + 1
+    ADD R3, R5, #1
+    
+    LDR R4, [FP, #-4]                          ' load j
+    LDR R0, [FP, #-8]                          ' load base address
+    LDR R2, [FP, #-12]                        'load value 
+    
+    ' send the params to the stack
+    SUB SP, SP, #16                                 ' reserve 4 cells
+    STR R3, [SP, #16]                                ' send i = m+1
+    STR R4, [SP, #12]                               ' j
+    STR R0, [SP, #8]                                ' numbers
+    STR R2, [SP, #4]                                ' value
+    
+    ' call the function
+    BL BINARY_SEARCH
+    
+    ' get the resuts and free the registers
+    LDR R5, [SP, #8]
+    LDR R6, [SP, #4]
+    ADD SP, SP, #24
+    
+    STR R5, [FP, #-16]                                 ' pass the results to the frame
+    STR R6, [FP, #-20]                                 ' pass the results to the frame
+    
+    BAL RESTORE
+       
+RESTORE
+    LDMIB SP!, {LR, FP, R0, R1, R2, R3, R4, R5, R6}   ' restore registers preserved ealier
+    MOV PC, LR                                        ' leave by setting program counter to return address
+    
+       

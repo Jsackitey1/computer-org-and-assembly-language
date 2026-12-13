@@ -1,0 +1,11 @@
+CHIP FullAdder{
+    IN a, b, c;
+    OUT sum, carry;
+    
+    PARTS:
+        Xor(a = a, b = b, out = ab);
+        Xor(a = ab, b = c, out = sum);
+        And(a = a, b = b, out = cab);
+        And(a = ab, b = c, out = cC);
+        Or(a = cab, b = cC, out = carry);
+}

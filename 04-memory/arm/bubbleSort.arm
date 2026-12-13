@@ -1,0 +1,41 @@
+'bubbleSort.arm
+numbers DCD 20, 10, 0, 9, 7, 5
+    
+            LDR R0, =numbers  ' R0 has the address of the beginning of the array
+            MOV R1, #5        ' last index of the array (size - 1)
+            MOV R2, #0        ' index to the first value
+            MOV R3, #1        ' index to the second value
+            MOV R10, #0       ' flag to track if a swap occured
+
+BUBBLERUN
+            CMP R2, R1               ' is R2  at the end of the array?         
+            BEQ BUBBLESORT           ' repeat the sorting again
+            LDR R4, [R0, R2, LSL #2] ' load numbers[R2] (byte offset R2 * 4) into R4
+            LDR R5, [R0, R3, LSL #2] ' load numbers[R3] (byte offset R3 * 4) into R5
+                
+            CMP R4, R5               'compare the two values
+            BLE NOSWAP                ' there is no swap if R4 < R5
+            STR R5, [R0, R2, LSL #2]  ' write R5 numbers[i]
+            STR R4, [R0, R3, LSL #2]  'write R4 to numbers[i+1]
+            MOV R10, #1
+                           
+NOSWAP
+            ADD R2, R2, #1    ' increment the first index and continue
+            ADD R3, R3, #1    ' invcement the second index and continue
+            BAL BUBBLERUN     ' re run the bubble run after increment
+                
+BUBBLESORT
+            CMP R10, #0       ' did any swap occur?
+            BEQ DONE          ' if not, array is sorted
+            SUB R1, R1, #1    ' last value is in place; shrink unsorted range
+            BAL RESET         ' reset indices for next pass
+RESET
+            MOV R10, #0       ' clear swap flag
+            MOV R2, #0        ' reset first index
+            MOV R3, #1        ' reset second index
+            BAL BUBBLERUN
+
+DONE
+            END
+            
+        

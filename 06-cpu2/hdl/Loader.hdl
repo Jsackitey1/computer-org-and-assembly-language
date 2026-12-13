@@ -1,0 +1,10 @@
+CHIP Loader {
+    IN d1, d2, d3, ctype;
+    OUT loadA, loadD, loadM;
+    
+    PARTS:
+        Not(in=ctype, out=notctype);
+        Or(a=d1, b=notctype, out=loadA);
+        And(a=ctype, b=d2, out=loadD);
+        And(a=d3, b=ctype, out=loadM);
+}

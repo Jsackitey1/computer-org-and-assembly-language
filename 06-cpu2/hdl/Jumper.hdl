@@ -1,0 +1,12 @@
+CHIP Jumper {
+        IN opcode[3], zr, ng;
+        OUT jump;
+        
+    PARTS:
+        Or(a=zr, b=ng, out=zrorng);
+        Not(in=zrorng, out=pos);
+        Not(in=ng, out=nng);
+        Not(in=zr, out=nonzr);
+        
+        Mux8Way(a=false, b=pos, c=zr, d=nng, e=ng,f=nonzr, g=zrorng,h=true,sel=opcode,out=jump);
+}

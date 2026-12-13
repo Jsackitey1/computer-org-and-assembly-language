@@ -1,0 +1,26 @@
+CHIP CPU {
+    IN inM[16], instruction[16], reset;
+    OUT outM[16],  writeM, addressM[15], pc[15];
+    
+    PARTS:
+        Loader(d1=instruction[5], d2=instruction[4], d3=instruction[3],
+        ctype=instruction[15], loadA=loadA, loadD=loadD, loadM=writeM);
+        
+        Mux16(a=instruction, b=aluout, sel=instruction[15], out=aInput);
+        
+        ARegister(in=aInput,load=loadA, out=aValue, out[0..14]=addressM);
+        
+        DRegister(in=aluout, load=loadD, out=dValue);
+        
+        Mux16(a=aValue, b=inM, sel=instruction[12], out=yValue);
+        
+        ALU(x=dValue, y=yValue, zx=instruction[11], nx=instruction[10],
+        zy=instruction[9], ny=instruction[8], f=instruction[7], 
+        no=instruction[6], out=aluout, out=outM, zr=zr, ng=ng);
+        
+        Jumper(opcode=instruction[0..2], zr=zr, ng=ng, jump=jumpCond);
+        
+        And(a=instruction[15], b=jumpCond, out=takeJump);
+        
+        PC(in=aValue, inc=true, load=takeJump, reset=reset, out[0..14]=pc);
+}

@@ -1,0 +1,24 @@
+CHIP Extender16
+{
+    IN in;
+    OUT out[16];
+    
+    PARTS:
+        Not(in = in, out = w);
+        Not(in = w, out = out[0]);
+        Not(in = w, out = out[1]);
+        Not(in = w, out = out[2]);
+        Not(in = w, out = out[3]);
+        Not(in = w, out = out[4]);
+        Not(in = w, out = out[5]);
+        Not(in = w, out = out[6]);
+        Not(in = w, out = out[7]);
+        Not(in = w, out = out[8]);
+        Not(in = w, out = out[9]);
+        Not(in = w, out = out[10]);
+        Not(in = w, out = out[11]);
+        Not(in = w, out = out[12]);
+        Not(in = w, out = out[13]);
+        Not(in = w, out = out[14]);
+        Not(in = w, out = out[15]);
+}
